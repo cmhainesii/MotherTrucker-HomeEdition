@@ -1,0 +1,125 @@
+[
+    {
+        "brand": "Kenworth W900",
+        "engine": {
+            "brand": "Cummins",
+            "power": 565
+        },
+        "transmission": {
+            "brand": "Eaton",
+            "manual": false,
+            "speeds": 13,
+            "retarder": true,
+            "gearRatios": {
+                "first": 12.29,
+                "second": 0.73
+            },
+            "differential": 3.55
+        },
+        "paint": {
+            "design": "Solid",
+            "colors": [
+                -4456448
+            ]
+        },
+        "wheel": {
+            "tireBrand": "Standard",
+            "tireSize": 24.0,
+            "rimStyle": "Standard"
+        },
+        "chasis": {
+            "fuelTank": {
+                "sizeGallons": 240
+            },
+            "wheels": 4,
+            "drivenWheels": 2
+        },
+        "extras": [
+            "Bull Bar",
+            "Roof Lights"
+        ]
+    },
+    {
+        "brand": "Freightliner Cascadia",
+        "engine": {
+            "brand": "Cummins",
+            "power": 605
+        },
+        "transmission": {
+            "brand": "Eaton",
+            "manual": false,
+            "speeds": 18,
+            "retarder": true,
+            "gearRatios": {
+                "first": 14.4,
+                "second": 0.73
+            },
+            "differential": 3.25
+        },
+        "paint": {
+            "design": "Solid",
+            "colors": [
+                -16248947,
+                -4604907,
+                -5981143
+            ]
+        },
+        "wheel": {
+            "tireBrand": "Vortex",
+            "tireSize": 22.5,
+            "rimStyle": "Chrome"
+        },
+        "chasis": {
+            "fuelTank": {
+                "sizeGallons": 240
+            },
+            "wheels": 6,
+            "drivenWheels": 4
+        },
+        "extras": [
+            "Standard Sunshield",
+            "Elite Side Mirrors"
+        ]
+    },
+    {
+        "brand": "Peterbilt 579",
+        "engine": {
+            "brand": "Cummins",
+            "power": 605
+        },
+        "transmission": {
+            "brand": "Eaton",
+            "manual": false,
+            "speeds": 18,
+            "retarder": true,
+            "gearRatios": {
+                "first": 14.4,
+                "second": 0.73
+            },
+            "differential": 3.25
+        },
+        "paint": {
+            "design": "Solid",
+            "colors": [
+                -16248947,
+                -4604907,
+                -5981143
+            ]
+        },
+        "wheel": {
+            "tireBrand": "Vortex",
+            "tireSize": 22.5,
+            "rimStyle": "Chrome"
+        },
+        "chasis": {
+            "fuelTank": {
+                "sizeGallons": 240
+            },
+            "wheels": 6,
+            "drivenWheels": 4
+        },
+        "extras": [
+            "Exclusive Mud Flaps"
+        ]
+    }
+]

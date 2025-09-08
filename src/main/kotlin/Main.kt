@@ -2,6 +2,7 @@ package com.tourian
 
 import kotlinx.serialization.*
 import kotlinx.serialization.json.*
+import java.io.File
 
 // Helper functions
 fun Int.red() = (this shr 16) and 0xFF
@@ -70,10 +71,20 @@ data class Transmission(
 }
 
 @Serializable
-data class FuelTank(
-    val sizeGallons: Int
+data class FuelTank(val sizeGallons: UInt)
+
+@Serializable
+data class Chasis(
+    var fuelTank: FuelTank,
+    var wheels: UInt,
+    var drivenWheels: UInt
 ) {
-    override fun toString(): String = "    Size: $sizeGallons gallons"
+    override fun toString(): String {
+        return """
+            |    Fuel Capacity: ${fuelTank.sizeGallons} gallons
+            |    Configuration: ${wheels}x${drivenWheels}
+        """.trimMargin()
+    }
 }
 
 @Serializable
@@ -103,7 +114,7 @@ data class Truck(
     var transmission: Transmission? = null,
     var paint: Paint? = null,
     var wheel: Wheel? = null,
-    var fuelTank: FuelTank? = null,
+    var chasis: Chasis? = null,
     val extras: MutableList<String> = mutableListOf()
 ) {
     override fun toString(): String {
@@ -113,12 +124,12 @@ data class Truck(
             |$engine
             |Transmission:
             |$transmission
+            |Chasis:
+            |$chasis
             |Paint: 
             |$paint
             |Wheels:
             |$wheel
-            |Fuel Tank:
-            |$fuelTank
             |Extras:
             |    ${if (extras.isEmpty()) "None" else extras.joinToString("\n    ")}
             """.trimMargin()
@@ -130,7 +141,7 @@ class TruckBuilder(private val truck: Truck) {
     fun setTransmission(transmission: Transmission) = apply { truck.transmission = transmission }
     fun setPaint(paint: Paint) = apply { truck.paint = paint }
     fun setWheels(wheel: Wheel) = apply { truck.wheel = wheel }
-    fun setFuelTank(sizeGallons: Int) = apply { truck.fuelTank = FuelTank(sizeGallons) }
+    fun setChasis(chasis: Chasis) = apply { truck.chasis = chasis }
     fun addExtra(extra: String) = apply { truck.extras.add(extra) }
     fun build(): Truck = truck
 }
@@ -186,6 +197,16 @@ object PaintFactory {
     }
 }
 
+object ChasisFactory {
+    fun createChasis(id: String): Chasis {
+        return when (id.uppercase()) {
+            "MT01" -> Chasis(FuelTank(240u), 6u,4u)
+            "MT02" -> Chasis(FuelTank(240u), 4u, 2u)
+            else -> throw IllegalArgumentException("Unknown chasis id: $id")
+        }
+    }
+}
+
 
 fun main() {
     val trucks = listOf(
@@ -194,7 +215,7 @@ fun main() {
             .setTransmission(TransmissionFactory.createTransmission("EUSFO20E3"))
             .setPaint(PaintFactory.createPaint("MT02"))
             .setWheels(WheelFactory.createWheel("MT02"))
-            .setFuelTank(275)
+            .setChasis(ChasisFactory.createChasis("MT02"))
             .addExtra("Bull Bar")
             .addExtra("Roof Lights")
             .build(),
@@ -204,23 +225,38 @@ fun main() {
             .setTransmission(TransmissionFactory.createTransmission("eusfo22E3"))
             .setPaint(PaintFactory.createPaint("mt01"))
             .setWheels(WheelFactory.createWheel("mt01"))
-            .setFuelTank(275)
+            .setChasis(ChasisFactory.createChasis("mt01"))
             .addExtra("Standard Sunshield")
             .addExtra("Elite Side Mirrors")
+            .build(),
+
+        TruckBuilder(TruckFactory.createTruck("peterbilt"))
+            .setEngine(EngineFactory.createEngine("cx15605"))
+            .setTransmission(TransmissionFactory.createTransmission("eusfo22e3"))
+            .setPaint(PaintFactory.createPaint("mt01"))
+            .setWheels(WheelFactory.createWheel("mt01"))
+            .setChasis(ChasisFactory.createChasis("mt01"))
+            .addExtra("Exclusive Mud Flaps")
             .build()
     )
 
     val json = Json { prettyPrint = true }
 
-    val jsonTrucks: MutableList<String> = mutableListOf()
-    trucks.forEachIndexed { index, truck ->
-        println("#${index + 1}: $truck\n")
-        jsonTrucks.add(json.encodeToString(truck))
-    }
+    val jsonTrucks = json.encodeToString(trucks)
+
+    File("trucks.json").writeText(jsonTrucks)
+
+    println("Saved ${trucks.size} trucks to trucks.json")
 
 
-    jsonTrucks.forEach { truck ->
+    var trucks2: List<Truck> = json.decodeFromString(File("trucks.json").readText())
+    println("Trucks 2:")
+    for( truck in trucks2) {
         println(truck)
     }
+
+//    jsonTrucks.forEach { truck ->
+//        println(truck)
+//    }
 
 }

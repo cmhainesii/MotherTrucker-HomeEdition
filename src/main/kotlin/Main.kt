@@ -146,6 +146,53 @@ class TruckBuilder(private val truck: Truck) {
     fun build(): Truck = truck
 }
 
+class TruckDSLBuilder(private val brand: String) {
+    var engine: Engine? = null
+    var transmission: Transmission? = null
+    var paint: Paint? = null
+    var wheel: Wheel? = null
+    var chasis: Chasis? = null
+    var extras: MutableList<String> = mutableListOf()
+
+    fun engine(id: String) {
+        this.engine = EngineFactory.createEngine(id)
+    }
+
+    fun transmission(id: String) {
+        this.transmission = TransmissionFactory.createTransmission(id)
+    }
+
+    fun paint(id: String) {
+        this.paint = PaintFactory.createPaint(id)
+    }
+
+    fun wheel(id: String) {
+        this.wheel = WheelFactory.createWheel(id)
+    }
+
+    fun chasis(id: String) {
+        this.chasis = ChasisFactory.createChasis(id)
+    }
+
+    fun extras(block: MutableList<String>.() -> Unit) {
+        extras.apply(block)
+    }
+
+    fun build(): Truck = Truck(
+        brand = brand,
+        engine = engine,
+        transmission = transmission,
+        paint = paint,
+        wheel = wheel,
+        chasis = chasis,
+        extras = extras
+    )
+}
+
+fun truck(brand: String, block: TruckDSLBuilder.() -> Unit): Truck {
+    return TruckDSLBuilder(brand).apply(block).build()
+}
+
 object TruckFactory {
     fun createTruck(brand: String): Truck {
         return when (brand.lowercase()) {
@@ -156,6 +203,8 @@ object TruckFactory {
         }
     }
 }
+
+
 
 object TransmissionFactory {
     fun createTransmission(id: String): Transmission {
@@ -209,54 +258,68 @@ object ChasisFactory {
 
 
 fun main() {
-    val trucks = listOf(
-        TruckBuilder(TruckFactory.createTruck("Kenworth"))
-            .setEngine(EngineFactory.createEngine("cx15565"))
-            .setTransmission(TransmissionFactory.createTransmission("EUSFO20E3"))
-            .setPaint(PaintFactory.createPaint("MT02"))
-            .setWheels(WheelFactory.createWheel("MT02"))
-            .setChasis(ChasisFactory.createChasis("MT02"))
-            .addExtra("Bull Bar")
-            .addExtra("Roof Lights")
-            .build(),
-
-        TruckBuilder(TruckFactory.createTruck("FREIGHTLINER"))
-            .setEngine(EngineFactory.createEngine("cx15605"))
-            .setTransmission(TransmissionFactory.createTransmission("eusfo22E3"))
-            .setPaint(PaintFactory.createPaint("mt01"))
-            .setWheels(WheelFactory.createWheel("mt01"))
-            .setChasis(ChasisFactory.createChasis("mt01"))
-            .addExtra("Standard Sunshield")
-            .addExtra("Elite Side Mirrors")
-            .build(),
-
-        TruckBuilder(TruckFactory.createTruck("peterbilt"))
-            .setEngine(EngineFactory.createEngine("cx15605"))
-            .setTransmission(TransmissionFactory.createTransmission("eusfo22e3"))
-            .setPaint(PaintFactory.createPaint("mt01"))
-            .setWheels(WheelFactory.createWheel("mt01"))
-            .setChasis(ChasisFactory.createChasis("mt01"))
-            .addExtra("Exclusive Mud Flaps")
-            .build()
-    )
-
-    val json = Json { prettyPrint = true }
-
-    val jsonTrucks = json.encodeToString(trucks)
-
-    File("trucks.json").writeText(jsonTrucks)
-
-    println("Saved ${trucks.size} trucks to trucks.json")
-
-
-    val trucks2: List<Truck> = json.decodeFromString(File("trucks.json").readText())
-    println("Trucks 2:")
-    for( truck in trucks2) {
-        println(truck)
-    }
+//    val trucks = listOf(
+//        TruckBuilder(TruckFactory.createTruck("Kenworth"))
+//            .setEngine(EngineFactory.createEngine("cx15565"))
+//            .setTransmission(TransmissionFactory.createTransmission("EUSFO20E3"))
+//            .setPaint(PaintFactory.createPaint("MT02"))
+//            .setWheels(WheelFactory.createWheel("MT02"))
+//            .setChasis(ChasisFactory.createChasis("MT02"))
+//            .addExtra("Bull Bar")
+//            .addExtra("Roof Lights")
+//            .build(),
+//
+//        TruckBuilder(TruckFactory.createTruck("FREIGHTLINER"))
+//            .setEngine(EngineFactory.createEngine("cx15605"))
+//            .setTransmission(TransmissionFactory.createTransmission("eusfo22E3"))
+//            .setPaint(PaintFactory.createPaint("mt01"))
+//            .setWheels(WheelFactory.createWheel("mt01"))
+//            .setChasis(ChasisFactory.createChasis("mt01"))
+//            .addExtra("Standard Sunshield")
+//            .addExtra("Elite Side Mirrors")
+//            .build(),
+//
+//        TruckBuilder(TruckFactory.createTruck("peterbilt"))
+//            .setEngine(EngineFactory.createEngine("cx15605"))
+//            .setTransmission(TransmissionFactory.createTransmission("eusfo22e3"))
+//            .setPaint(PaintFactory.createPaint("mt01"))
+//            .setWheels(WheelFactory.createWheel("mt01"))
+//            .setChasis(ChasisFactory.createChasis("mt01"))
+//            .addExtra("Exclusive Mud Flaps")
+//            .build()
+//    )
+//
+//    val json = Json { prettyPrint = true }
+//
+//    val jsonTrucks = json.encodeToString(trucks)
+//
+//    File("trucks.json").writeText(jsonTrucks)
+//
+//    println("Saved ${trucks.size} trucks to trucks.json")
+//
+//
+//    val trucks2: List<Truck> = json.decodeFromString(File("trucks.json").readText())
+//    println("Trucks 2:")
+//    for( truck in trucks2) {
+//        println(truck)
+//    }
 
 //    jsonTrucks.forEach { truck ->
 //        println(truck)
 //    }
+
+    val kenworth = truck("kenworth") {
+        engine("cx15565")
+        transmission("EUSFO20E3")
+        paint("MT01")
+        wheel("MT01")
+        chasis("MT01")
+        extras {
+            add("Bull Bar")
+            add("Roof Lights")
+        }
+    }
+
+    println(kenworth)
 
 }

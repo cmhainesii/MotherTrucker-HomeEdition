@@ -249,7 +249,7 @@ fun main() {
     println("Saved ${trucks.size} trucks to trucks.json")
 
 
-    var trucks2: List<Truck> = json.decodeFromString(File("trucks.json").readText())
+    val trucks2: List<Truck> = json.decodeFromString(File("trucks.json").readText())
     println("Trucks 2:")
     for( truck in trucks2) {
         println(truck)
